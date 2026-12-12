@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De-ai Noștri — Întâlniri serioase 25+ în România și Diaspora</title>
+  <meta name="description" content="Platformă de compatibilitate reală și relații serioase pentru românii de 25+ ani din România și din diasporă." />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #fdf8f4;
+      --surface: #ffffff;
+      --surface-soft: #f7efe8;
+      --border: #eadcd0;
+      --primary: #8c2d19;
+      --primary-hover: #6f2111;
+      --accent: #c86d3b;
+      --text: #231815;
+      --muted: #6c5a53;
+      --ok: #1b6b43;
+      --ok-bg: #e7f6ee;
+      --danger: #991b1b;
+      --shadow: 0 12px 32px rgba(35, 24, 21, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .nav-btn:hover { background: var(--surface-soft); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(140, 45, 25, 0.22);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-soft:hover { background: #efe2d7; }
+
+    .btn-sm { padding: 8px 13px; font-size: 0.85rem; border-radius: 10px; }
+
+    .hero-wrap { padding: 20px 0 36px; }
+
+    .top-banner {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 290px;
+      background: linear-gradient(115deg, #2d1610 0%, #5c2214 55%, #8c3d22 100%);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .top-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+    }
+
+    .top-banner-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 34px 28px;
+      max-width: 640px;
+      color: #fff;
+    }
+
+    .top-banner-overlay h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.08;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .top-banner-overlay p {
+      font-size: 1.08rem;
+      opacity: 0.95;
+      margin-bottom: 18px;
+    }
+
+    .launch-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    }
+
+    .launch-tag {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-right: 8px;
+    }
+
+    .hero-main-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-main-card h2 {
+      font-size: clamp(1.45rem, 2.7vw, 2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .preview-match-card {
+      background: linear-gradient(160deg, #fffaf6, #f5e9df);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .match-score-pill {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .share-strip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .share-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .step-num {
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .view-section {
+      display: none;
+      padding: 24px 0 40px;
+    }
+    .view-section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .interest-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .discovery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-banner {
+      min-height: 150px;
+      padding: 16px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .profile-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(25, 14, 11, 0.78), rgba(25, 14, 11, 0.18));
+    }
+
+    .profile-banner > * { position: relative; z-index: 2; }
+
+    .profile-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-demo {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-verified {
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .ai-reason {
+      background: #fdf6f0;
+      border-left: 3px solid var(--accent);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      min-height: 440px;
+    }
+
+    .match-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .match-item.active {
+      background: var(--surface-soft);
+      border-color: var(--primary);
+    }
+
+    .chat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    .chat-messages {
+      padding: 16px;
+      flex: 1;
+      min-height: 270px;
+      max-height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.93rem;
+    }
+
+    .msg-mine {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-theirs {
+      align-self: flex-start;
+      background: var(--surface-soft);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-row {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .dn-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .dn-modal-backdrop.is-open { display: flex; }
+
+    .dn-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .dn-modal-close {
+      float: right;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .dn-consent-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 0.86rem;
+      margin: 10px 0;
+      font-weight: 500;
+    }
+
+    .dn-consent-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .dn-privacy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .dn-btn-link {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .dn-btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .photo-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #231815;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      z-index: 10000;
+      display: none;
+      max-width: 340px;
+    }
+
+    .toast.show { display: block; }
+
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 0 28px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .small { font-size: 0.85rem; color: var(--muted); }
+    .error-text { color: #b42318; font-size: 0.84rem; font-weight: 600; margin-top: 4px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .hero-main-card, .steps-grid, .form-grid, .chat-layout {
+        grid-template-columns: 1fr;
+      }
+      .top-banner { min-height: 240px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-bar">
+      <div class="brand" onclick="navigate('home')">
+        <span class="brand-logo">D</span>
+        <span>De-ai Noștri</span>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-route="home" onclick="navigate('home')">Acasă</button>
+        <button class="nav-btn" data-route="interview" onclick="navigate('interview')">Interviu AI</button>
+        <button class="nav-btn" data-route="discover" onclick="navigate('discover')">Recomandările mele</button>
+        <button class="nav-btn" data-route="messages" onclick="navigate('messages')">
+          Mesaje <span id="matchesBadge" class="badge-count">0</span>
+        </button>
+        <button class="nav-btn" data-route="profile" onclick="navigate('profile')">Profil & Cont</button>
+      </nav>
+
+      <div id="authHeaderArea">
+        <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Intră în cont / Înregistrare</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-home" class="view-section active hero-wrap">
+      <div class="top-banner">
+        <img src="banner-de-ai-nostri.jpg" alt="De-ai Noștri — Întâlniri serioase 25+" />
+        <div class="top-banner-overlay">
+          <h1>De-ai Noștri</h1>
+          <p>Întâlniri serioase 25+ în România și Diaspora. Compatibilitate reală, oameni asumați, fără pierdere de timp.</p>
+          <button class="btn btn-primary" onclick="startFlow()">Creează-ți profilul gratuit</button>
+        </div>
+      </div>
+
+      <div class="launch-banner">
+        <div>
+          <span class="launch-tag">Lansare Națională & Diaspora</span>
+          <strong>Primele 500 de conturi verificate primesc 1 lună de acces Premium gratuit.</strong>
+          <span class="small">Conturi reale, protejate prin autentificare securizată.</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="startFlow()">Începe Interviul AI</button>
+      </div>
+
+      <div class="hero-main-card">
+        <div>
+          <span class="hero-pill">Pasul 1 • Cont & Interviu AI (2 minute)</span>
+          <h2>Întâlniri reale pentru români 25+, acasă sau în diasporă.</h2>
+          <p class="small">
+            Completezi Interviul AI o singură dată, încarci fotografiile tale și primești recomandări reale calculate după valori, stil de viață și intenții serioase.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="startFlow()">Creează-ți profilul gratuit</button>
+            <button class="btn btn-soft" onclick="navigate('discover')">Vezi recomandările</button>
+          </div>
+        </div>
+
+        <div class="preview-match-card">
+          <span class="match-score-pill">94% Compatibilitate • Brașov – München</span>
+          <h3 style="margin-bottom: 6px;">Andreea, 32 ani & Radu, 35 ani</h3>
+          <p class="small" style="margin-bottom: 10px;">
+            „Ambii își doresc o familie stabilă, apreciază drumețiile la munte, respectul reciproc și legătura strânsă cu România.”
+          </p>
+          <span class="badge-verified">✓ Profiluri reale & potrivire verificată</span>
+        </div>
+      </div>
+
+      <div class="share-strip">
+        <div>
+          <strong>Invită un prieten singur 25+</strong>
+          <div class="small">Cu cât suntem mai mulți români serioși în comunitate, cu atât potrivirile sunt mai bune.</div>
+        </div>
+        <div class="share-buttons">
+          <button class="btn btn-soft btn-sm" onclick="shareWhatsApp()">Distribuie pe WhatsApp</button>
+          <button class="btn btn-soft btn-sm" onclick="copyShareLink()">Copiază link-ul</button>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01 • CONT & INTERVIU AI</div>
+          <h3 style="margin-bottom: 6px;">Spui cine ești și ce cauți</h3>
+          <p class="small">Îți creezi contul în siguranță (25+ ani) și răspunzi la câteva întrebări esențiale despre valori și planuri de viitor.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02 • RECOMANDĂRI REALE</div>
+          <h3 style="margin-bottom: 6px;">Vezi oameni compatibili</h3>
+          <p class="small">Primești profiluri filtrate după preferințele tale, cu scor de compatibilitate și explicație clară de ce v-ați potrivi.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03 • POTRIVIRE & CHAT LIVE</div>
+          <h3 style="margin-bottom: 6px;">Discuți în timp real</h3>
+          <p class="small">Când aprecierea este reciprocă, se deschide instant conversația privată în timp real, cu idei de spărgătoare de gheață.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-interview" class="view-section">
+      <div class="card">
+        <span class="hero-pill">Interviu AI & Profil Personal</span>
+        <h2 style="margin-bottom: 6px;">Configurează-ți profilul pe De-ai Noștri</h2>
+        <p class="small" style="margin-bottom: 18px;">
+          Datele sunt salvate securizat în contul tău și folosite pentru calculul compatibilității cu ceilalți membri.
+        </p>
+
+        <div id="interviewAuthNotice" class="launch-banner hidden">
+          <div>
+            <strong>Nu ești autentificat încă.</strong>
+            <span class="small">Creează un cont gratuit (25+) sau intră în cont ca să îți salvezi profilul.</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Creează cont acum</button>
+        </div>
+
+        <form id="profileForm" onsubmit="saveUserProfile(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pfName">Prenume / Nume afișat *</label>
+              <input id="pfName" type="text" placeholder="Ex: Andrei / Elena" required />
+            </div>
+
+            <div class="form-group">
+              <label for="pfAge">Vârsta (minim 25 ani) *</label>
+              <input id="pfAge" type="number" min="25" max="99" placeholder="Ex: 31" required />
+            </div>
+
+            <div class="form-group">
+              <label for="pfGender">Sunt *</label>
+              <select id="pfGender" required>
+                <option value="Bărbat">Bărbat</option>
+                <option value="Femeie">Femeie</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="pfLookingFor">Caut *</label>
+              <select id="pfLookingFor" required>
+                <option value="Femeie">Femeie</option>
+                <option value="Bărbat">Bărbat</option>
+                <option value="Oricine">Oricine</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="pfCity">Orașul curent *</label>
+              <input id="pfCity" type="text" placeholder="Ex: Cluj-Napoca, București, Londra, Madrid..." required />
+            </div>
+
+            <div class="form-group">
+              <label for="pfCountry">Țara *</label>
+              <select id="pfCountry" required>
+                <option value="România">România</option>
+                <option value="Diaspora - Germania">Diaspora - Germania</option>
+                <option value="Diaspora - Marea Britanie">Diaspora - Marea Britanie</option>
+                <option value="Diaspora - Italia">Diaspora - Italia</option>
+                <option value="Diaspora - Spania">Diaspora - Spania</option>
+                <option value="Diaspora - Franța">Diaspora - Franța</option>
+                <option value="Diaspora - Altă țară">Diaspora - Altă țară</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="pfBio">Despre tine și ce îți dorești de la o relație *</label>
+              <textarea id="pfBio" rows="3" placeholder="Spune câteva cuvinte sincere despre tine, valorile tale și ce fel de partener cauți..." required></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label>Interese și valori importante (selectează câteva)</label>
+              <div class="interest-chips" id="interestChips"></div>
+            </div>
+
+            <div class="form-group full">
+              <label for="pfPhotos">Fotografii de profil (încărcare directă în cont)</label>
+              <input id="pfPhotos" type="file" accept="image/*" multiple onchange="handlePhotoSelection(event)" />
+              <span class="small">Poți încărca până la 4 fotografii (JPG/PNG/WebP, max. 5 MB fiecare).</span>
+              <div id="photoPreviewGrid" class="photo-preview-grid"></div>
+            </div>
+          </div>
+
+          <label class="dn-consent-row">
+            <input type="checkbox" id="pfGdprConsent" required />
+            <span>
+              Confirm că am cel puțin 25 de ani și sunt de acord ca datele și fotografiile mele de profil să fie stocate securizat conform
+              <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">Politicii de confidențialitate și Termenilor</button>.
+            </span>
+          </label>
+
+          <div id="profileFormError" class="error-text"></div>
+
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="submit" id="saveProfileBtn" class="btn btn-primary">Salvează profilul și vezi recomandările</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-discover" class="view-section">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <h2>Recomandările mele</h2>
+          <p class="small" id="discoverSubtitle">Profiluri compatibile selectate pentru tine.</p>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="loadDiscoveryProfiles()">Reîmprospătează lista</button>
+      </div>
+
+      <div id="discoveryGrid" class="discovery-grid"></div>
+    </section>
+
+    <section id="view-messages" class="view-section">
+      <h2 style="margin-bottom: 6px;">Potriviri și Mesaje în timp real</h2>
+      <p class="small" style="margin-bottom: 16px;">Conversațiile cu potrivirile tale se sincronizează instantaneu.</p>
+
+      <div class="chat-layout">
+        <div class="match-list" id="matchList">
+          <p class="small">Nu ai încă potriviri active.</p>
+        </div>
+
+        <div class="chat-box">
+          <div class="chat-header">
+            <div>
+              <strong id="activeChatName">Selectează o potrivire</strong>
+              <div class="small" id="activeChatMeta">Alege o persoană din stânga pentru a începe conversația.</div>
+            </div>
+            <button id="aiIcebreakerBtn" class="btn btn-soft btn-sm hidden" onclick="suggestAiQuestion()">
+              ✨ Sugerează o întrebare (AI)
+            </button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <p class="small">Mesajele vor apărea aici în timp real.</p>
+          </div>
+
+          <form class="chat-input-row" onsubmit="sendChatMessage(event)">
+            <input id="chatInput" type="text" placeholder="Scrie un mesaj sincer..." disabled />
+            <button id="chatSendBtn" type="submit" class="btn btn-primary btn-sm" disabled>Trimite</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view-section">
+      <div class="card" id="accountSummaryCard">
+        <h2 style="margin-bottom: 8px;">Profilul și Contul meu</h2>
+        <div id="accountSummaryContent">
+          <p class="small">Autentifică-te pentru a-ți gestiona profilul și datele.</p>
+        </div>
+      </div>
+
+      <div class="dn-privacy-bar" id="dnPrivacyBar">
+        <div>
+          <strong>Protecția datelor (GDPR):</strong> Datele tale sunt stocate securizat prin conexiune criptată HTTPS pe serverele Supabase din Uniunea Europeană.
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">
+            Confidențialitate & Termeni
+          </button>
+          <button type="button" id="deleteAccountBtn" class="dn-btn-danger" onclick="deleteProfileAndAllData()">
+            Șterge profilul și toate datele mele
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+      <div>
+        <strong>De-ai Noștri</strong> © <span id="footerYear">2026</span> — Comunitate 25+ România & Diaspora.
+      </div>
+      <div>
+        <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">Politica de confidențialitate & Termeni</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="dn-modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="dn-modal">
+      <button type="button" class="dn-modal-close" onclick="closeAuthModal()">Închide</button>
+      <h3 id="authModalTitle" style="margin-bottom: 6px;">Intră în contul De-ai Noștri</h3>
+      <p class="small" style="margin-bottom: 14px;">Comunitate dedicată exclusiv adulților de 25+ ani.</p>
+
+      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <button type="button" id="tabLoginBtn" class="btn btn-primary btn-sm" onclick="switchAuthTab('login')">Autentificare</button>
+        <button type="button" id="tabRegisterBtn" class="btn btn-soft btn-sm" onclick="switchAuthTab('register')">Cont nou (25+)</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email *</label>
+          <input id="loginEmail" type="email" placeholder="nume@exemplu.ro" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Parolă *</label>
+          <input id="loginPassword" type="password" placeholder="Minim 6 caractere" required />
+        </div>
+        <div id="loginError" class="error-text"></div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          Intră în cont
+        </button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Prenume *</label>
+          <input id="regName" type="text" placeholder="Ex: Maria / Cristian" required />
+        </div>
+        <div class="form-group">
+          <label for="regAge">Vârsta ta (minim 25 ani) *</label>
+          <input id="regAge" type="number" min="25" max="99" placeholder="Ex: 29" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email *</label>
+          <input id="regEmail" type="email" placeholder="nume@exemplu.ro" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Parolă (minim 6 caractere) *</label>
+          <input id="regPassword" type="password" minlength="6" placeholder="Alege o parolă sigură" required />
+        </div>
+
+        <label class="dn-consent-row">
+          <input type="checkbox" id="regGdprCheckbox" required />
+          <span>
+            Confirm că am cel puțin 25 de ani și sunt de acord cu
+            <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">
+              Politica de confidențialitate și Termenii de utilizare
+            </button>.
+          </span>
+        </label>
+
+        <div id="registerError" class="error-text"></div>
+        <button type="submit" id="registerSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          Creează cont gratuit
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="dn-modal-backdrop" id="dnPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="dnPrivacyTitle">
+    <div class="dn-modal">
+      <button type="button" class="dn-modal-close" onclick="closeDnPrivacyModal()">Închide</button>
+      <h3 id="dnPrivacyTitle" style="margin-bottom: 8px;">Politica de confidențialitate și Termeni — De-ai Noștri</h3>
+      <p class="small" style="margin-bottom: 12px;">Ultima actualizare: decembrie 2026.</p>
+
+      <h4 style="margin: 12px 0 4px;">1. Cine poate folosi platforma</h4>
+      <p class="small">
+        De-ai Noștri este dedicată exclusiv persoanelor cu vârsta de cel puțin 25 de ani. La înregistrare și la completarea profilului este necesar acordul tău explicit (GDPR).
+      </p>
+
+      <h4 style="margin: 12px 0 4px;">2. Ce date prelucrăm</h4>
+      <p class="small">
+        Prelucrăm datele de autentificare (email), informațiile introduse de tine în profil (prenume, vârstă, gen, preferințe, oraș, țară, descriere, interese), fotografiile încărcate voluntar, interacțiunile (aprecieri/potriviri) și mesajele trimise către potrivirile tale. Te rugăm să nu încarci documente de identitate sau date sensibile inutile.
+      </p>
+
+      <h4 style="margin: 12px 0 4px;">3. Unde și cum sunt stocate datele</h4>
+      <p class="small">
+        Datele tale sunt transmise prin conexiune criptată HTTPS și stocate securizat pe serverele <strong>Supabase din Uniunea Europeană</strong>, protejate prin politici de control al accesului la nivel de rând (Row Level Security).
+      </p>
+
+      <h4 style="margin: 12px 0 4px;">4. Drepturile tale și ștergerea contului</h4>
+      <p class="small">
+        Îți poți actualiza oricând profilul sau poți șterge definitiv înregistrarea profilului și datele asociate folosind butonul <strong>„Șterge profilul și toate datele mele”</strong> din secțiunea <em>Profil & Cont</em>.
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://nztijrwjfsoxsqauecyi.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_l2WfhDc8e9MbM2Fdxg8dwA_JmQQwrCN";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SHARE_URL = window.location.origin;
+
+    const ALL_INTERESTS = [
+      "Familie & stabilitate", "Drumeții & natură", "Călătorii", "Cultură & cărți",
+      "Gătit acasă", "Sport & mișcare", "Tradiții românești", "Antreprenoriat",
+      "Muzică & concerte", "Voluntariat", "Viață liniștită", "Film & teatru"
+    ];
+
+    const DEMO_PROFILES = [
+      {
+        id: "demo-1",
+        isDemo: true,
+        full_name: "Elena",
+        age: 31,
+        gender: "Femeie",
+        looking_for: "Bărbat",
+        city: "Cluj-Napoca",
+        country: "România",
+        bio: "Arhitectă, îmi plac diminețile liniștite cu cafea bună, drumețiile în Apuseni și oamenii care știu ce vor.",
+        interests: ["Familie & stabilitate", "Drumeții & natură", "Cultură & cărți", "Călătorii"],
+        photos: [],
+        verified: true,
+        gradient: "linear-gradient(135deg, #7c2d12, #c2410c)"
+      },
+      {
+        id: "demo-2",
+        isDemo: true,
+        full_name: "Mihai",
+        age: 35,
+        gender: "Bărbat",
+        looking_for: "Femeie",
+        city: "München",
+        country: "Diaspora - Germania",
+        bio: "Inginer stabilit în Germania de 6 ani, dar cu sufletul tot acasă. Caut o relație serioasă bazată pe respect și umor.",
+        interests: ["Familie & stabilitate", "Sport & mișcare", "Tradiții românești", "Călătorii"],
+        photos: [],
+        verified: true,
+        gradient: "linear-gradient(135deg, #1e3a5f, #3b6998)"
+      },
+      {
+        id: "demo-3",
+        isDemo: true,
+        full_name: "Ioana",
+        age: 29,
+        gender: "Femeie",
+        looking_for: "Bărbat",
+        city: "Brașov",
+        country: "România",
+        bio: "Medic rezident, iubesc muntele, gătitul duminica și conversațiile autentice fără superficialitate.",
+        interests: ["Familie & stabilitate", "Gătit acasă", "Drumeții & natură", "Film & teatru"],
+        photos: [],
+        verified: true,
+        gradient: "linear-gradient(135deg, #1b4332, #2d6a4f)"
+      }
+    ];
+
+    const appState = {
+      user: null,
+      profile: null,
+      selectedInterests: [],
+      pendingPhotoFiles: [],
+      matches: [],
+      activeMatch: null,
+      realtimeChannel: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 3800);
+    }
+
+    function navigate(route) {
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.route === route);
+      });
+
+      const target = document.getElementById("view-" + route);
+      if (target) target.classList.add("active");
+
+      if (route === "interview") {
+        document.getElementById("interviewAuthNotice").classList.toggle("hidden", !!appState.user);
+      }
+      if (route === "discover") {
+        loadDiscoveryProfiles();
+      }
+      if (route === "messages") {
+        loadUserMatches();
+      }
+      if (route === "profile") {
+        renderAccountSummary();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startFlow() {
+      if (!appState.user) {
+        openAuthModal("register");
+        return;
+      }
+      navigate("interview");
+    }
+
+    function shareWhatsApp() {
+      const text = encodeURIComponent("Hai pe De-ai Noștri — întâlniri serioase 25+ în România și Diaspora: " + SHARE_URL);
+      window.open("https://wa.me/?text=" + text, "_blank");
+    }
+
+    function copyShareLink() {
+      navigator.clipboard.writeText(SHARE_URL).then(() => {
+        showToast("Link-ul a fost copiat: " + SHARE_URL);
+      });
+    }
+
+    function openDnPrivacyModal() {
+      document.getElementById("dnPrivacyModal").classList.add("is-open");
+    }
+
+    function closeDnPrivacyModal() {
+      document.getElementById("dnPrivacyModal").classList.remove("is-open");
+    }
+
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      document.getElementById("authModal").classList.add("is-open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("is-open");
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("registerError").textContent = "";
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("tabLoginBtn").className = isLogin ? "btn btn-primary btn-sm" : "btn btn-soft btn-sm";
+      document.getElementById("tabRegisterBtn").className = !isLogin ? "btn btn-primary btn-sm" : "btn btn-soft btn-sm";
+      document.getElementById("authModalTitle").textContent = isLogin
+        ? "Intră în contul De-ai Noștri"
+        : "Creează cont gratuit (25+ ani)";
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const errorEl = document.getElementById("registerError");
+      const btn = document.getElementById("registerSubmitBtn");
+      errorEl.textContent = "";
+
+      const fullName = document.getElementById("regName").value.trim();
+      const age = parseInt(document.getElementById("regAge").value, 10);
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const gdprChecked = document.getElementById("regGdprCheckbox").checked;
+
+      if (isNaN(age) || age < 25) {
+        errorEl.textContent = "Platforma este destinată exclusiv persoanelor de cel puțin 25 de ani.";
+        return;
+      }
+      if (!gdprChecked) {
+        errorEl.textContent = "Este obligatoriu să accepți Politica de confidențialitate (GDPR).";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Se creează contul...";
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            age: age,
+            gdpr_consent: true
+          }
+        }
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Creează cont gratuit";
+
+      if (error) {
+        errorEl.textContent = error.message;
+        return;
+      }
+
+      if (data.session && data.user) {
+        appState.user = data.user;
+        document.getElementById("pfName").value = fullName;
+        document.getElementById("pfAge").value = age;
+        document.getElementById("pfGdprConsent").checked = true;
+        closeAuthModal();
+        updateAuthHeader();
+        showToast("Cont creat! Completează acum Interviul AI.");
+        navigate("interview");
+      } else {
+        closeAuthModal();
+        showToast("Cont creat! Verifică emailul pentru confirmare, apoi autentifică-te.");
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errorEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
+      errorEl.textContent = "";
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      btn.disabled = true;
+      btn.textContent = "Se autentifică...";
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Intră în cont";
+
+      if (error) {
+        errorEl.textContent = "Email sau parolă incorectă: " + error.message;
+        return;
+      }
+
+      appState.user = data.user;
+      closeAuthModal();
+      await syncCurrentUserProfile();
+      updateAuthHeader();
+      showToast("Bine ai revenit pe De-ai Noștri!");
+      navigate(appState.profile ? "discover" : "interview");
+    }
+
+    async function handleLogout() {
+      if (appState.realtimeChannel) {
+        sb.removeChannel(appState.realtimeChannel);
+        appState.realtimeChannel = null;
+      }
+      await sb.auth.signOut();
+      appState.user = null;
+      appState.profile = null;
+      appState.matches = [];
+      appState.activeMatch = null;
+      updateAuthHeader();
+      document.getElementById("matchesBadge").textContent = "0";
+      showToast("Te-ai deconectat în siguranță.");
+      navigate("home");
+    }
+
+    function updateAuthHeader() {
+      const container = document.getElementById("authHeaderArea");
+      if (appState.user) {
+        const displayName = appState.profile?.full_name || appState.user.user_metadata?.full_name || appState.user.email;
+        container.innerHTML = `
+          <div class="auth-pill">
+            <span>👤 ${escapeHtml(displayName)}</span>
+            <button class="btn btn-soft btn-sm" style="padding: 4px 10px;" onclick="handleLogout()">Ieșire</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Intră în cont / Înregistrare</button>
+        `;
+      }
+    }
+
+    function renderInterestChips() {
+      const wrap = document.getElementById("interestChips");
+      wrap.innerHTML = ALL_INTERESTS.map((item) => {
+        const active = appState.selectedInterests.includes(item) ? "selected" : "";
+        return `<span class="chip ${active}" onclick="toggleInterest('${item}')">${item}</span>`;
+      }).join("");
+    }
+
+    function toggleInterest(item) {
+      const idx = appState.selectedInterests.indexOf(item);
+      if (idx >= 0) {
+        appState.selectedInterests.splice(idx, 1);
+      } else {
+        appState.selectedInterests.push(item);
+      }
+      renderInterestChips();
+    }
+
+    function handlePhotoSelection(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      appState.pendingPhotoFiles = files;
+      const grid = document.getElementById("photoPreviewGrid");
+      grid.innerHTML = "";
+      files.forEach((file) => {
+        const img = document.createElement("img");
+        img.className = "photo-thumb";
+        img.src = URL.createObjectURL(file);
+        grid.appendChild(img);
+      });
+    }
+
+    async function uploadProfilePhotos(userId) {
+      if (!appState.pendingPhotoFiles.length) {
+        return appState.profile?.photos || [];
+      }
+
+      const uploadedUrls = [...(appState.profile?.photos || [])];
+      for (const file of appState.pendingPhotoFiles) {
+        if (file.size > 5 * 1024 * 1024) {
+          showToast(`Fișierul ${file.name} depășește 5 MB și a fost omis.`);
+          continue;
+        }
+        const ext = file.name.split(".").pop() || "jpg";
+        const filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+        const { error: uploadError } = await sb.storage
+          .from("avatars")
+          .upload(filePath, file, { upsert: true });
+
+        if (uploadError) {
+          console.error("Eroare upload poza:", uploadError);
+          showToast("Nu s-a putut încărca o fotografie: " + uploadError.message);
+          continue;
+        }
+
+        const { data: pubData } = sb.storage.from("avatars").getPublicUrl(filePath);
+        if (pubData?.publicUrl) {
+          uploadedUrls.push(pubData.publicUrl);
+        }
+      }
+
+      appState.pendingPhotoFiles = [];
+      return uploadedUrls.slice(-4);
+    }
+
+    async function syncCurrentUserProfile() {
+      if (!appState.user) return;
+      const { data, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", appState.user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Eroare citire profil:", error);
+        return;
+      }
+
+      appState.profile = data || null;
+      if (data) {
+        document.getElementById("pfName").value = data.full_name || "";
+        document.getElementById("pfAge").value = data.age || "";
+        document.getElementById("pfGender").value = data.gender || "Bărbat";
+        document.getElementById("pfLookingFor").value = data.looking_for || "Femeie";
+        document.getElementById("pfCity").value = data.city || "";
+        document.getElementById("pfCountry").value = data.country || "România";
+        document.getElementById("pfBio").value = data.bio || "";
+        document.getElementById("pfGdprConsent").checked = !!data.gdpr_consent;
+        appState.selectedInterests = Array.isArray(data.interests) ? [...data.interests] : [];
+        renderInterestChips();
+
+        const grid = document.getElementById("photoPreviewGrid");
+        grid.innerHTML = (data.photos || [])
+          .map((url) => `<img class="photo-thumb" src="${escapeHtml(url)}" alt="Fotografie profil" />`)
+          .join("");
+      }
+      updateAuthHeader();
+      await loadUserMatches();
+    }
+
+    async function saveUserProfile(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("profileFormError");
+      const btn = document.getElementById("saveProfileBtn");
+      errEl.textContent = "";
+
+      if (!appState.user) {
+        openAuthModal("register");
+        return;
+      }
+
+      const full_name = document.getElementById("pfName").value.trim();
+      const age = parseInt(document.getElementById("pfAge").value, 10);
+      const gender = document.getElementById("pfGender").value;
+      const looking_for = document.getElementById("pfLookingFor").value;
+      const city = document.getElementById("pfCity").value.trim();
+      const country = document.getElementById("pfCountry").value;
+      const bio = document.getElementById("pfBio").value.trim();
+      const gdpr_consent = document.getElementById("pfGdprConsent").checked;
+
+      if (isNaN(age) || age < 25) {
+        errEl.textContent = "Vârsta minimă admisă este 25 de ani.";
+        return;
+      }
+      if (!gdpr_consent) {
+        errEl.textContent = "Trebuie să bifezi acordul GDPR înainte de a salva profilul.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Se salvează profilul și pozele...";
+
+      const photos = await uploadProfilePhotos(appState.user.id);
+
+      const payload = {
+        id: appState.user.id,
+        full_name,
+        age,
+        gender,
+        looking_for,
+        city,
+        country,
+        bio,
+        interests: appState.selectedInterests,
+        photos,
+        gdpr_consent: true,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await sb
+        .from("profiles")
+        .upsert(payload, { onConflict: "id" })
+        .select()
+        .single();
+
+      btn.disabled = false;
+      btn.textContent = "Salvează profilul și vezi recomandările";
+
+      if (error) {
+        errEl.textContent = "Eroare la salvarea profilului: " + error.message;
+        return;
+      }
+
+      appState.profile = data;
+      updateAuthHeader();
+      showToast("Profilul tău a fost salvat în siguranță!");
+      navigate("discover");
+    }
+
+    function renderAccountSummary() {
+      const container = document.getElementById("accountSummaryContent");
+      if (!appState.user) {
+        container.innerHTML = `
+          <p class="small" style="margin-bottom: 12px;">Nu ești autentificat momentan. Intră în cont sau creează unul nou pentru a-ți vedea profilul.</p>
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Autentificare / Cont nou</button>
+        `;
+        return;
+      }
+
+      if (!appState.profile) {
+        container.innerHTML = `
+          <p class="small" style="margin-bottom: 12px;">Ești autentificat cu <strong>${escapeHtml(appState.user.email)}</strong>, dar nu ai completat încă Interviul AI.</p>
+          <button class="btn btn-primary btn-sm" onclick="navigate('interview')">Completează Interviul AI</button>
+        `;
+        return;
+      }
+
+      const p = appState.profile;
+      const photosHtml = (p.photos && p.photos.length)
+        ? `<div class="photo-preview-grid" style="margin: 12px 0;">${p.photos.map((u) => `<img class="photo-thumb" src="${escapeHtml(u)}" alt="Foto" />`).join("")}</div>`
+        : "";
+
+      container.innerHTML = `
+        <p><strong>${escapeHtml(p.full_name)}, ${p.age} ani</strong> • ${escapeHtml(p.city)}, ${escapeHtml(p.country)}</p>
+        <p class="small">Gen: ${escapeHtml(p.gender)} • Caută: ${escapeHtml(p.looking_for)} • Email: ${escapeHtml(appState.user.email)}</p>
+        <p style="margin-top: 8px;">${escapeHtml(p.bio || "")}</p>
+        ${photosHtml}
+        <div class="badge-row" style="margin: 10px 0 14px;">
+          ${(p.interests || []).map((i) => `<span class="tag">${escapeHtml(i)}</span>`).join("")}
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('interview')">Editează profilul & fotografiile</button>
+      `;
+    }
+
+    async function deleteProfileAndAllData() {
+      if (!appState.user) {
+        showToast("Nu ești autentificat într-un cont.");
+        return;
+      }
+
+      const confirmed = confirm(
+        "Sigur vrei să ștergi definitiv profilul tău și toate datele asociate de pe De-ai Noștri? Această acțiune este ireversibilă."
+      );
+      if (!confirmed) return;
+
+      const btn = document.getElementById("deleteAccountBtn");
+      btn.disabled = true;
+      btn.textContent = "Se șterg datele...";
+
+      const userId = appState.user.id;
+
+      if (appState.profile?.photos?.length) {
+        const paths = appState.profile.photos
+          .map((url) => url.split("/avatars/")[1])
+          .filter(Boolean);
+        if (paths.length) {
+          await sb.storage.from("avatars").remove(paths);
+        }
+      }
+
+      const { error } = await sb.from("profiles").delete().eq("id", userId);
+
+      btn.disabled = false;
+      btn.textContent = "Șterge profilul și toate datele mele";
+
+      if (error) {
+        showToast("Eroare la ștergerea profilului: " + error.message);
+        return;
+      }
+
+      await handleLogout();
+      showToast("Profilul și toate datele tale au fost șterse definitiv.");
+    }
+
+    function computeCompatibility(candidate) {
+      const me = appState.profile;
+      if (!me) {
+        return {
+          score: 86,
+          reason: "Completează Interviul AI pentru un scor personalizat după valorile și orașul tău."
+        };
+      }
+
+      let score = 74;
+      const myInterests = new Set(me.interests || []);
+      const common = (candidate.interests || []).filter((i) => myInterests.has(i));
+      score += Math.min(common.length * 5, 18);
+
+      if (me.country === candidate.country) score += 4;
+      if (Math.abs((me.age || 30) - (candidate.age || 30)) <= 5) score += 3;
+      score = Math.min(score, 99);
+
+      const reason = common.length
+        ? `Împărtășiți valori comune (${common.slice(0, 3).join(", ")}) și intenții serioase.`
+        : `Profil complementar în ${candidate.city}, orientat spre o relație stabilă 25+.`;
+
+      return { score, reason };
+    }
+
+    async function loadDiscoveryProfiles() {
+      const grid = document.getElementById("discoveryGrid");
+      const subtitle = document.getElementById("discoverSubtitle");
+      grid.innerHTML = `<p class="small">Se încarcă recomandările compatibile...</p>`;
+
+      let realProfiles = [];
+
+      if (appState.user) {
+        const { data: swipedRows } = await sb
+          .from("swipes")
+          .select("swiped_id")
+          .eq("swiper_id", appState.user.id);
+
+        const excludedIds = new Set([appState.user.id, ...(swipedRows || []).map((r) => r.swiped_id)]);
+
+        let query = sb.from("profiles").select("*").neq("id", appState.user.id);
+
+        if (appState.profile?.looking_for && appState.profile.looking_for !== "Oricine") {
+          query = query.eq("gender", appState.profile.looking_for);
+        }
+
+        const { data, error } = await query.limit(30);
+        if (!error && data) {
+          realProfiles = data.filter((p) => {
+            if (excludedIds.has(p.id)) return false;
+            if (appState.profile?.gender && p.looking_for && p.looking_for !== "Oricine") {
+              return p.looking_for === appState.profile.gender;
+            }
+            return true;
+          });
+        }
+      } else {
+        const { data } = await sb.from("profiles").select("*").limit(20);
+        realProfiles = data || [];
+      }
+
+      let displayList = [...realProfiles];
+      let usingDemoFallback = false;
+
+      if (realProfiles.length < 3) {
+        usingDemoFallback = true;
+        const needed = 3 - realProfiles.length;
+        displayList = [...realProfiles, ...DEMO_PROFILES.slice(0, needed)];
+      }
+
+      subtitle.textContent = usingDemoFallback
+        ? "Se afișează membrii reali disponibili și profiluri demonstrative până la creșterea comunității."
+        : `${displayList.length} membri reali compatibili selectați pentru tine.`;
+
+      if (!displayList.length) {
+        grid.innerHTML = `<div class="card"><p>Ai parcurs toate profilurile disponibile momentan. Revino mai târziu!</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = displayList.map((p) => {
+        const comp = computeCompatibility(p);
+        const photoUrl = Array.isArray(p.photos) && p.photos.length ? p.photos[0] : "";
+        const bannerStyle = photoUrl
+          ? `background-image: url('${escapeHtml(photoUrl)}');`
+          : `background: ${p.gradient || "linear-gradient(135deg, #8c2d19, #c86d3b)"};`;
+
+        const demoBadge = p.isDemo
+          ? `<span class="tag tag-demo">Profil demonstrativ</span>`
+          : (p.verified ? `<span class="badge-verified">✓ Membru verificat</span>` : `<span class="tag">Membru real</span>`);
+
+        return `
+          <article class="profile-card" id="card-${p.id}">
+            <div class="profile-banner" style="${bannerStyle}">
+              <div>
+                <span class="match-score-pill">${comp.score}% Compatibilitate</span>
+              </div>
+              <div style="font-size: 0.84rem; opacity: 0.95;">${escapeHtml(p.city)} • ${escapeHtml(p.country)}</div>
+            </div>
+            <div class="profile-body">
+              <div>
+                <h3 style="font-size: 1.22rem;">${escapeHtml(p.full_name)}, ${p.age}</h3>
+                <div class="badge-row" style="margin-top: 6px;">
+                  ${demoBadge}
+                  <span class="tag">${p.country.startsWith("Diaspora") ? "Diaspora" : "România"}</span>
+                </div>
+              </div>
+              <p class="small" style="color: var(--text);">${escapeHtml(p.bio || "")}</p>
+              <div class="badge-row">
+                ${(p.interests || []).slice(0, 4).map((i) => `<span class="tag">${escapeHtml(i)}</span>`).join("")}
+              </div>
+              <div class="ai-reason">
+                <strong>De ce v-ați potrivi:</strong> ${escapeHtml(comp.reason)}
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-soft btn-sm" onclick="handleSwipe('${p.id}', false, ${!!p.isDemo})">Treci mai departe</button>
+                <button class="btn btn-primary btn-sm" onclick="handleSwipe('${p.id}', true, ${!!p.isDemo})">❤️ Apreciază</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function handleSwipe(targetId, liked, isDemo) {
+      const card = document.getElementById("card-" + targetId);
+
+      if (isDemo) {
+        if (card) card.remove();
+        showToast(liked ? "Ai apreciat un profil demonstrativ. Creează-ți profilul pentru potriviri reale!" : "Profil omis.");
+        return;
+      }
+
+      if (!appState.user || !appState.profile) {
+        showToast("Autentifică-te și salvează-ți profilul pentru a aprecia membri reali.");
+        openAuthModal("register");
+        return;
+      }
+
+      const { error: swipeError } = await sb.from("swipes").upsert({
+        swiper_id: appState.user.id,
+        swiped_id: targetId,
+        liked
+      }, { onConflict: "swiper_id,swiped_id" });
+
+      if (swipeError) {
+        showToast("Nu s-a putut înregistra acțiunea: " + swipeError.message);
+        return;
+      }
+
+      if (card) card.remove();
+
+      if (!liked) {
+        showToast("Profil omis.");
+        return;
+      }
+
+      const { data: mutualSwipe } = await sb
+        .from("swipes")
+        .select("*")
+        .eq("swiper_id", targetId)
+        .eq("swiped_id", appState.user.id)
+        .eq("liked", true)
+        .maybeSingle();
+
+      if (mutualSwipe) {
+        const { data: targetProfile } = await sb
+          .from("profiles")
+          .select("*")
+          .eq("id", targetId)
+          .single();
+
+        const comp = computeCompatibility(targetProfile || {});
+        const [u1, u2] = [appState.user.id, targetId].sort();
+
+        const { data: matchRow, error: matchErr } = await sb
+          .from("matches")
+          .upsert({
+            user1_id: u1,
+            user2_id: u2,
+            compatibility_score: comp.score,
+            compatibility_reason: comp.reason
+          }, { onConflict: "user1_id,user2_id" })
+          .select()
+          .single();
+
+        if (!matchErr && matchRow) {
+          await loadUserMatches();
+          showToast(`🎉 Potrivire nouă cu ${targetProfile?.full_name || "un membru"}! Poți trimite un mesaj acum.`);
+          return;
+        }
+      }
+
+      showToast("❤️ Apreciere trimisă! Vei primi notificare dacă este reciprocă.");
+    }
+
+    async function loadUserMatches() {
+      const listEl = document.getElementById("matchList");
+      const badgeEl = document.getElementById("matchesBadge");
+
+      if (!appState.user) {
+        badgeEl.textContent = "0";
+        listEl.innerHTML = `<p class="small">Autentifică-te pentru a-ți vedea potrivirile și mesajele.</p>`;
+        return;
+      }
+
+      const myId = appState.user.id;
+      const { data: matchesData, error } = await sb
+        .from("matches")
+        .select("*")
+        .or(`user1_id.eq.${myId},user2_id.eq.${myId}`)
+        .order("created_at", { ascending: false });
+
+      if (error || !matchesData || !matchesData.length) {
+        appState.matches = [];
+        badgeEl.textContent = "0";
+        listEl.innerHTML = `<p class="small">Nu ai încă potriviri reciproce. Explorează „Recomandările mele”!</p>`;
+        return;
+      }
+
+      const partnerIds = matchesData.map((m) => (m.user1_id === myId ? m.user2_id : m.user1_id));
+      const { data: partners } = await sb
+        .from("profiles")
+        .select("id, full_name, age, city, country, interests")
+        .in("id", partnerIds);
+
+      const partnerMap = new Map((partners || []).map((p) => [p.id, p]));
+
+      appState.matches = matchesData.map((m) => {
+        const partnerId = m.user1_id === myId ? m.user2_id : m.user1_id;
+        return {
+          ...m,
+          partner: partnerMap.get(partnerId) || { id: partnerId, full_name: "Membru De-ai Noștri", city: "", country: "" }
+        };
+      });
+
+      badgeEl.textContent = String(appState.matches.length);
+      loadUserMatchesRenderOnly();
+
+      if (!appState.activeMatch && appState.matches.length > 0) {
+        selectMatch(appState.matches[0].id);
+      }
+    }
+
+    async function selectMatch(matchId) {
+      const match = appState.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      appState.activeMatch = match;
+      loadUserMatchesRenderOnly();
+
+      document.getElementById("activeChatName").textContent =
+        `${match.partner.full_name}${match.partner.age ? ", " + match.partner.age + " ani" : ""}`;
+      document.getElementById("activeChatMeta").textContent =
+        `${match.partner.city || "România"} • ${match.compatibility_score}% compatibilitate`;
+
+      document.getElementById("aiIcebreakerBtn").classList.remove("hidden");
+      document.getElementById("chatInput").disabled = false;
+      document.getElementById("chatSendBtn").disabled = false;
+
+      await fetchMatchMessages(match.id);
+      subscribeToMatchMessages(match.id);
+    }
+
+    function loadUserMatchesRenderOnly() {
+      const listEl = document.getElementById("matchList");
+      listEl.innerHTML = appState.matches.map((m) => {
+        const isActive = appState.activeMatch?.id === m.id ? "active" : "";
+        return `
+          <div class="match-item ${isActive}" onclick="selectMatch('${m.id}')">
+            <strong>${escapeHtml(m.partner.full_name)}${m.partner.age ? ", " + m.partner.age : ""}</strong>
+            <div class="small">${escapeHtml(m.partner.city || "")} • ${m.compatibility_score}%</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchMatchMessages(matchId) {
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = `<p class="small">Se încarcă mesajele...</p>`;
+
+      const { data, error } = await sb
+        .from("messages")
+        .select("*")
+        .eq("match_id", matchId)
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        box.innerHTML = `<p class="error-text">Eroare la încărcarea mesajelor: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      if (!data || !data.length) {
+        box.innerHTML = `<p class="small">Aveți o potrivire nouă! Trimite primul mesaj sau folosește sugestia AI de mai sus.</p>`;
+        return;
+      }
+
+      data.forEach((msg) => appendMessageBubble(msg));
+    }
+
+    function appendMessageBubble(msg) {
+      const box = document.getElementById("chatMessages");
+      if (document.getElementById("msg-" + msg.id)) return;
+
+      const placeholder = box.querySelector("p.small");
+      if (placeholder) placeholder.remove();
+
+      const isMine = appState.user && msg.sender_id === appState.user.id;
+      const div = document.createElement("div");
+      div.id = "msg-" + msg.id;
+      div.className = "msg-bubble " + (isMine ? "msg-mine" : "msg-theirs");
+      div.textContent = msg.content;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function subscribeToMatchMessages(matchId) {
+      if (appState.realtimeChannel) {
+        sb.removeChannel(appState.realtimeChannel);
+        appState.realtimeChannel = null;
+      }
+
+      appState.realtimeChannel = sb
+        .channel("messages-match-" + matchId)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `match_id=eq.${matchId}`
+          },
+          (payload) => {
+            if (payload.new) {
+              appendMessageBubble(payload.new);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      if (!appState.user || !appState.activeMatch) return;
+
+      const input = document.getElementById("chatInput");
+      const content = input.value.trim();
+      if (!content) return;
+
+      input.value = "";
+
+      const { data, error } = await sb
+        .from("messages")
+        .insert({
+          match_id: appState.activeMatch.id,
+          sender_id: appState.user.id,
+          content
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showToast("Nu s-a putut trimite mesajul: " + error.message);
+        return;
+      }
+
+      if (data) appendMessageBubble(data);
+    }
+
+    function suggestAiQuestion() {
+      const partner = appState.activeMatch?.partner;
+      const city = partner?.city || "orașul tău";
+      const interest = (partner?.interests && partner.interests[0]) || "călătorii și familie";
+      const suggestions = [
+        `Bună ${partner?.full_name || ""}! Am văzut că îți place „${interest}”. Ce te bucură cel mai mult într-un weekend liniștit în ${city}?`,
+        `Salut ${partner?.full_name || ""}! Care este locul din România unde te întorci mereu cu drag?`,
+        `Bună ${partner?.full_name || ""}! Dacă am ieși la o cafea în ${city}, ce poveste frumoasă ai împărtăși prima dată?`
+      ];
+      const pick = suggestions[Math.floor(Math.random() * suggestions.length)];
+      const input = document.getElementById("chatInput");
+      input.value = pick;
+      input.focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.id === "authModal") closeAuthModal();
+      if (e.target.id === "dnPrivacyModal") closeDnPrivacyModal();
+    });
+
+    (async function initApp() {
+      document.getElementById("footerYear").textContent = new Date().getFullYear();
+      renderInterestChips();
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        appState.user = session.user;
+        await syncCurrentUserProfile();
+      }
+      updateAuthHeader();
+
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        appState.user = session?.user || null;
+        if (appState.user) {
+          await syncCurrentUserProfile();
+        } else {
+          appState.profile = null;
+          updateAuthHeader();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
