@@ -789,12 +789,24 @@
         card.innerHTML = `<p class="text-sm text-warmgray mb-3">Cont creat (${currentUser.email}), dar nu ai completat încă profilul.</p><button type="button" onclick="navigate('onboarding')" class="px-5 py-2.5 rounded-xl bg-burgundy text-white font-bold text-sm cursor-pointer">Completează Interviul AI</button>`;
         return;
       }
-      card.innerHTML = `<span class="inline-block px-2.5 py-0.5 rounded-full bg-sage-soft text-sage text-xs font-bold mb-2">Profil Activ</span>
-        <h3 class="font-editorial text-2xl font-bold">${currentProfile.full_name}, ${currentProfile.age} ani</h3>
-        <p class="text-xs text-warmgray mt-1">📍 ${currentProfile.city} (${currentProfile.country}) • ${currentUser.email}</p>
-        <p class="text-sm mt-3 text-charcoal">${currentProfile.bio}</p>
-        <button type="button" onclick="navigate('onboarding')" class="mt-4 px-4 py-2 rounded-xl bg-apricot-cream text-xs font-bold border border-apricot-line cursor-pointer">Editează profilul</button>`;
-    }
+           const avatar = currentProfile.photos?.[0]
+        ? `<img src="${currentProfile.photos[0]}" class="w-20 h-20 rounded-2xl object-cover border border-apricot-line">`
+        : `<div class="w-20 h-20 rounded-2xl bg-burgundy-soft flex items-center justify-center font-editorial text-2xl font-bold text-burgundy">${currentProfile.full_name[0]}</div>`;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            ${avatar}
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-sage-soft text-sage text-xs font-bold">Profil Activ</span>
+              <h3 class="text-xl font-bold mt-2">${currentProfile.full_name}, ${currentProfile.age} ani</h3>
+              <p class="text-xs text-warmgray">📍 ${currentProfile.city} (${currentProfile.country}) • ${currentUser.email}</p>
+            </div>
+          </div>
+          <button type="button" onclick="navigate('onboarding')" class="px-4 py-2 rounded-xl bg-apricot-cream border border-apricot-line font-bold text-xs cursor-pointer">Editează profilul</button>
+        </div>
+        <p class="text-sm mt-3">${currentProfile.bio}</p>
+      `;
 
     async function deleteMyAccount() {
       if (!currentUser) return alert('Nu ești logat într-un cont.');
