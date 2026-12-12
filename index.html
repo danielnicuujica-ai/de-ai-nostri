@@ -1082,6 +1082,90 @@
     .hidden {
       display: none !important;
     }
+
+  .dn-privacy-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8f5f2;
+    border: 1px solid #e5ddd5;
+    font-size: 14px;
+  }
+  .dn-btn-link {
+    background: transparent;
+    border: none;
+    padding: 4px 6px;
+    color: #7c2d12;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .dn-btn-danger {
+    background: #991b1b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dn-btn-danger:hover {
+    background: #7f1d1d;
+  }
+  .dn-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .dn-modal-backdrop.is-open {
+    display: flex;
+  }
+  .dn-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fff;
+    color: #1e293b;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+  .dn-modal h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .dn-modal h4 {
+    margin: 14px 0 6px;
+  }
+  .dn-modal-close {
+    float: right;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .dn-consent-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+
   </style>
 </head>
 <body>
@@ -1679,7 +1763,65 @@
       </div>
     </div>
   </footer>
+<!-- Caseta de acord (de pus lângă butonul de salvare profil, dacă ai formular) -->
+<label class="dn-consent-row">
+  <input type="checkbox" id="dnConsentCheckbox" required />
+  <span>
+    Confirm că am cel puțin 25 de ani și sunt de acord cu
+    <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">
+      Politica de confidențialitate și Termenii de utilizare
+    </button>.
+  </span>
+</label>
 
+<!-- Bara de control confidențialitate și ștergere date locale -->
+<div class="dn-privacy-bar" id="dnPrivacyBar">
+  <div>
+    <strong>Protecția datelor:</strong> În această fază, datele de profil/interviu/mesaje rămân local în browserul tău.
+  </div>
+  <div>
+    <button type="button" class="dn-btn-link" onclick="openDnPrivacyModal()">
+      Confidențialitate & Termeni
+    </button>
+    <button type="button" class="dn-btn-danger" onclick="clearDnLocalData()">
+      Șterge datele mele locale
+    </button>
+  </div>
+</div>
+
+<!-- Modal Politica de confidențialitate & Termeni -->
+<div class="dn-modal-backdrop" id="dnPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="dnPrivacyTitle">
+  <div class="dn-modal">
+    <button type="button" class="dn-modal-close" onclick="closeDnPrivacyModal()">Închide</button>
+    <h3 id="dnPrivacyTitle">Politica de confidențialitate și Termeni — De-ai Noștri</h3>
+    <p>Ultima actualizare: decembrie 2026.</p>
+
+    <h4>1. Ce date se folosesc</h4>
+    <p>
+      Platforma este destinată persoanelor de minimum 25 de ani. Se prelucrează doar informațiile pe care le introduci voluntar pentru profil, preferințe, interviul AI sau mesajele de test, precum și preferințele tehnice/cookie. Evită să introduci date sensibile inutile (medicale, documente de identitate, date financiare sau alte detalii pe care nu vrei să le expui).
+    </p>
+
+    <h4>2. Unde sunt stocate datele</h4>
+    <p>
+      În varianta actuală statică, datele salvate din aplicație se păstrează local în browserul tău (prin <code>localStorage</code>) și nu sunt trimise automat într-o bază de date centrală administrată de platformă. Dacă în viitor se activează funcții pe server sau bază de date, informarea va fi actualizată corespunzător.
+    </p>
+
+    <h4>3. Cookie-uri și preferințe</h4>
+    <p>
+      Cookie-urile esențiale ajută la funcționarea de bază a paginii, iar opțiunile din modulul de cookie și confidențialitate controlează preferințele tale.
+    </p>
+
+    <h4>4. Drepturile tale și ștergerea datelor</h4>
+    <p>
+      Poți șterge oricând datele salvate în browser apăsând butonul <strong>„Șterge datele mele locale”</strong> sau curățând datele site-ului din setările browserului. Pentru solicitări legate de confidențialitate sau platformă, poți folosi canalul de contact publicat pe proiect.
+    </p>
+
+    <h4>5. Termeni de bază</h4>
+    <p>
+      Utilizarea site-ului se face cu bună-credință, respectând ceilalți utilizatori și legislația în vigoare. Conținutul și funcțiile de test/prezentare sunt oferite ca atare în această etapă.
+    </p>
+  </div>
+</div>
   <script>
     const SHARE_URL = window.location.href.startsWith("http") ? window.location.href : "https://deainostri.ro";
     const SHARE_TEXT = "Am descoperit De-ai Noștri — o platformă de întâlniri serioase pentru români 25+ din țară și diasporă, cu interviu AI și compatibilitate reală. Aruncă o privire:";
@@ -2718,6 +2860,48 @@
     initCookieBar();
     updateBadges();
     navigate(state.route || "home");
+
+  function openDnPrivacyModal() {
+    const modal = document.getElementById("dnPrivacyModal");
+    if (modal) modal.classList.add("is-open");
+  }
+
+  function closeDnPrivacyModal() {
+    const modal = document.getElementById("dnPrivacyModal");
+    if (modal) modal.classList.remove("is-open");
+  }
+
+  document.addEventListener("click", function (event) {
+    const modal = document.getElementById("dnPrivacyModal");
+    if (modal && event.target === modal) {
+      closeDnPrivacyModal();
+    }
+  });
+
+  function clearDnLocalData() {
+    const confirmDelete = confirm(
+      "Sigur vrei să ștergi toate datele salvate local în acest browser pentru De-ai Noștri?"
+    );
+    if (!confirmDelete) return;
+
+    const patterns = ["deainostri", "de_ai_nostri", "de-ai-nostri", "dn_"];
+    const keysToRemove = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      const lowerKey = key.toLowerCase();
+      if (patterns.some((p) => lowerKey.includes(p))) {
+        keysToRemove.push(key);
+      }
+    }
+
+    keysToRemove.forEach((key) => localStorage.removeItem(key));
+
+    alert("Datele locale găsite în browser au fost șterse. Pagina se va reîncărca.");
+    window.location.reload();
+  }
+
   </script>
 </body>
 </html>
